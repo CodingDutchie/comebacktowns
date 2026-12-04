@@ -291,3 +291,20 @@ New decisions go here; rules that must hold in every session go in CLAUDE.md ("R
 - **Snapshot resolution.** Each transform reads the latest snapshot of its own source on or
   before the run date and stamps rows with that date, so a monthly run re-pulls only the
   monthly feeds and every other figure keeps citing its most recent pull.
+- **Monthly session, 4 Dec 2026.** December published on the first try (refresh-monthly run
+  47091309358, scores and momentum computed 2026-12-03 11:14 UTC; no drift, nothing
+  re-baselined). Three things decided under the policy:
+  - *IRS 2023-2024 files carry a UTF-8 byte-order mark.* discover-years found the new pair on
+    4 Dec and stopped at the transform dry run (`KeyError: 'y2_statefips'`, issue #52): the
+    header's first name read as `ï»¿y2_statefips`. `parse_flows` now strips the mark before
+    decoding; earlier files are unchanged. Checked against the raw snapshot of 4 Dec: all 62
+    New York counties parse in both 2022-2023 and 2023-2024. This is a parser fix, not a
+    method change; the new year still goes through QA rule 4 when discover-years runs again.
+  - *R4: `overpass.openstreetmap.fr` joins `fallback_urls`.* It passed the OSM Workflow's
+    probe (current base, New York data) on 2 Dec (base 02:59:45Z) and 3 Dec (base 10:57:51Z)
+    and answered all 148 towns both days; `z.overpass-api.de` timed out both days and stays
+    only where it was. The Python ingest still refuses a base older than `max_base_age_days`.
+  - *Lint skips `.claude/`.* The portfolio-report skill's `objects.py` (PR #51) is installed
+    verbatim from the dashboard and failed this repo's ruff rules, turning CI on `main` red
+    since 21 Nov. Editing it would fork it from its source, so `extend-exclude` keeps lint on
+    the project's own code.

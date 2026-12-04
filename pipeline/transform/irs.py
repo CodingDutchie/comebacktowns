@@ -9,6 +9,7 @@ momentum benchmark. A suppressed IRS cell (-1) makes the figure missing, never z
 
 from __future__ import annotations
 
+import codecs
 import csv
 import io
 import re
@@ -38,6 +39,9 @@ def parse_flows(data: bytes, flow: str, state: str = "36") -> dict[str, Flow]:
     own, other = ("y2", "y1") if flow == "inflow" else ("y1", "y2")
     totals: dict[str, int | None] = {}
     stayed: dict[str, int | None] = {}
+    # files from 2023-2024 on start with a UTF-8 byte-order mark; without stripping it the
+    # first header reads "\ufeffy2_statefips" (latin-1: "ï»¿y2_statefips")
+    data = data.removeprefix(codecs.BOM_UTF8)
     for row in csv.DictReader(io.StringIO(data.decode("latin-1"))):
         # files before 2022-2023 do not zero-pad the FIPS codes
         if row[f"{own}_statefips"].zfill(2) != state:

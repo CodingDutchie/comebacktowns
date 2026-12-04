@@ -29,6 +29,9 @@ packages = ["pipeline"]
 
 [tool.ruff]
 line-length = 100
+# .claude/skills holds scripts installed verbatim from the portfolio dashboard; they are
+# not part of the pipeline and are kept identical to their source, so lint skips them.
+extend-exclude = [".claude"]
 target-version = "py312"
 
 [tool.ruff.lint]

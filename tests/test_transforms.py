@@ -623,6 +623,13 @@ def test_irs_county_net_migration_rate_and_benchmark(ctx):
     assert catskill.value == pytest.approx(rates["039"]) and catskill.period == "2022-2023"
     assert catskill.r2_key == f"raw/irs/{AS}/countyinflow2223.csv"
     assert rows[("3613002", "county_migration_outflow")].r2_key.endswith("countyoutflow2223.csv")
+
     bench = rows[("3613002", "county_net_migration_rate_ny_median")]
     assert bench.value == pytest.approx((rates["039"] + rates["111"]) / 2)
     assert rows[("3639727", "county_net_migration_rate")].value == pytest.approx(rates["111"])
+
+
+def test_irs_parse_flows_strips_utf8_bom():
+    # the 2023-2024 files (published Dec 2026) open with a byte-order mark
+    plain = parse_flows(IRS_IN.encode("latin-1"), "inflow")
+    assert parse_flows(b"\xef\xbb\xbf" + IRS_IN.encode("latin-1"), "inflow") == plain
